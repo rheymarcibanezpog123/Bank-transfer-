@@ -1,0 +1,136 @@
+class BankTransactionSimulator {
+  constructor(initialBalance = 1000) {
+    this.balance = initialBalance;
+  }
+
+  // Check if sufficient balance exists
+  checkBalance(amount) {
+    return new Promise((resolve, reject) => {
+      console.log(`Checking balance... Current balance: $${this.balance}`);
+      setTimeout(() => {
+        if (this.balance >= amount) {
+          resolve({ balance: this.balance, amount });
+        } else {
+          reject('Insufficient funds for this transaction');
+        }
+      }, 1000);
+    });
+  }
+
+  // Deduct the amount from balance
+  deductAmount(amount) {
+    return new Promise((resolve, reject) => {
+      console.log(`Deducting $${amount} from balance...`);
+      setTimeout(() => {
+        if (Math.random() > 0.1) { // 90% success rate for deduction
+          this.balance -= amount;
+          resolve({ newBalance: this.balance, amount });
+        } else {
+          reject('Deduction failed due to technical error');
+        }
+      }, 1500);
+    });
+  }
+
+  // Confirm the transaction
+  confirmTransaction(amount) {
+    return new Promise((resolve, reject) => {
+      console.log('Confirming transaction...');
+      setTimeout(() => {
+        if (Math.random() > 0.05) { // 95% success rate for confirmation
+          resolve('Transaction complete');
+        } else {
+          reject('Transaction confirmation failed');
+        }
+      }, 1000);
+    });
+  }
+
+  // Main transaction method that chains all promises
+  async transferMoney(amount) {
+    try {
+      console.log(`\n=== Attempting to transfer $${amount} ===`);
+
+      const balanceCheck = await this.checkBalance(amount);
+      const deduction = await this.deductAmount(amount);
+      const confirmation = await this.confirmTransaction(amount);
+
+      console.log(confirmation);
+      console.log(`Final balance: $${this.balance}`);
+      return confirmation;
+
+    } catch (error) {
+      console.error(`Transaction failed: ${error}`);
+      throw new Error(error);
+    }
+  }
+}
+
+// Demonstration of the transaction simulator
+async function demonstrateTransactions() {
+  const bank = new BankTransactionSimulator(1000);
+
+  console.log('Bank Transaction Simulator');
+  console.log('Starting balance: $1000\n');
+
+  // Test Case 1: Attempt a transfer
+  try {
+    await bank.transferMoney(200);
+  } catch (error) {
+    // Error already logged in transferMoney
+  }
+
+  // Test Case 2: Try a transfer that may be too large
+  try {
+    await bank.transferMoney(900);
+  } catch (error) {
+    // Error already logged in transferMoney
+  }
+
+  // Test Case 3: Another transfer
+  try {
+    await bank.transferMoney(100);
+  } catch (error) {
+    // Error already logged in transferMoney
+  }
+
+  // Test Case 4: Edge case - exact balance
+  try {
+    await bank.transferMoney(bank.balance);
+  } catch (error) {
+    // Error already logged in transferMoney
+  }
+}
+
+// Run the demonstration
+demonstrateTransactions();
+
+// Alternative: Using pure promise chain (without async/await)
+function transferMoneyPromiseChain(amount) {
+  const bank = new BankTransactionSimulator(500);
+
+  console.log(`\n🔗 Promise Chain - Transferring $${amount}`);
+
+  bank.checkBalance(amount)
+    .then((result) => {
+      console.log(`Balance check passed: $${result.balance}`);
+      return bank.deductAmount(result.amount);
+    })
+    .then((result) => {
+      console.log(`Deduction successful. New balance: $${result.newBalance}`);
+      return bank.confirmTransaction(result.amount);
+    })
+    .then((result) => {
+      console.log(result);
+      console.log(`Final balance: $${bank.balance}`);
+    })
+    .catch((error) => {
+      console.error(`Transaction failed: ${error}`);
+    });
+}
+
+// Run promise chain version after a short delay
+setTimeout(() => {
+  transferMoneyPromiseChain(150);
+  transferMoneyPromiseChain(400); // This might fail due to insufficient funds
+}, 8000);
